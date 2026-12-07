@@ -35,3 +35,13 @@ App.js          # pantalla principal
 - `feature/SCRUM-<n>-<descripcion>`: una rama por tarea de Jira, creada desde `develop`.
 
 Los mensajes de commit inician con la clave de la tarea de Jira, por ejemplo `SCRUM-16: agrega tokenizador de expresiones`.
+
+## Integración Continua
+
+Cada push a `develop`/`main` y cada Pull Request ejecutan el workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+
+1. **Instalación y compilación:** `npm ci` y `npm run build` (`expo export` del bundle de Android).
+2. **Análisis estático:** `npm run lint` (ESLint con `eslint-config-expo`).
+3. **Pruebas:** `npm run test:ci` (Jest con reporte de cobertura).
+
+Un PR solo se integra con el pipeline en verde. Ver también la [Definition of Done](docs/definition-of-done.md).
