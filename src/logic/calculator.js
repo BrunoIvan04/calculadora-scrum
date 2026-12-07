@@ -2,7 +2,7 @@
  * Lógica de la calculadora.
  *
  * Evalúa expresiones capturadas por el usuario (por ejemplo "2+3×4")
- * respetando la jerarquía de operaciones. Está separada de la interfaz
+ * respetando la jerarquía de operaciones (potencia, después × y ÷, al final + y −). Está separada de la interfaz
  * para poder probarla de forma independiente.
  */
 
@@ -28,6 +28,7 @@ const OPERATOR_ALIASES = {
   'x': '*',
   '/': '/',
   '÷': '/',
+  '^': '^',
 };
 
 const PRECEDENCE = {
@@ -35,9 +36,13 @@ const PRECEDENCE = {
   '-': 1,
   '*': 2,
   '/': 2,
+  '^': 3,
 };
 
-export const OPERATORS = ['+', '-', '×', '÷'];
+// HU-06: la potencia se asocia por la derecha (2^3^2 = 2^(3^2)).
+const RIGHT_ASSOCIATIVE = ['^'];
+
+export const OPERATORS = ['+', '-', '×', '÷', '^'];
 
 export function isOperator(char) {
   return Object.prototype.hasOwnProperty.call(OPERATOR_ALIASES, char);
@@ -109,6 +114,8 @@ function applyOperator(a, b, operator) {
         throw new CalculatorError(DIVISION_BY_ZERO);
       }
       return a / b;
+    case '^':
+      return a ** b;
     default:
       throw new CalculatorError(`Operador desconocido: ${operator}`);
   }
@@ -148,10 +155,12 @@ export function evaluate(expression) {
     if (typeof token === 'number') {
       values.push(token);
     } else {
-      while (
-        operators.length > 0 &&
-        PRECEDENCE[operators[operators.length - 1]] >= PRECEDENCE[token]
-      ) {
+      const shouldReduce = (top) =>
+        RIGHT_ASSOCIATIVE.includes(token)
+          ? PRECEDENCE[top] > PRECEDENCE[token]
+          : PRECEDENCE[top] >= PRECEDENCE[token];
+
+      while (operators.length > 0 && shouldReduce(operators[operators.length - 1])) {
         reduce();
       }
       operators.push(token);
