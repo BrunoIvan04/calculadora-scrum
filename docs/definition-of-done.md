@@ -4,8 +4,8 @@ Acordada en la retrospectiva del Sprint 1 y aplicada desde el Sprint 2.
 
 ## Subtarea terminada
 
-1. El código está en una rama `feature/SCRUM-<n>-<descripcion>` (o `bugfix/...`) creada desde `develop`.
-2. Los commits empiezan con la clave de Jira.
+1. El código está en una rama `feature/SCRUM-<n>-<descripcion>` por historia o tarea (o `bugfix/SCRUM-<n>-...` por bug) creada desde `develop`.
+2. Cada commit empieza con la clave de la subtarea de Jira que avanza.
 3. El pipeline de CI pasa completo: `npm ci` y compilación (`expo export`), ESLint sin errores ni advertencias, y todas las pruebas de Jest.
 4. La lógica nueva o modificada tiene pruebas unitarias.
 5. El Pull Request apunta a `develop`, usa la plantilla y fue aprobado por el otro integrante.
