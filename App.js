@@ -9,10 +9,10 @@ import {
 } from 'react-native';
 
 import { evaluate, CalculatorError } from './src/logic/calculator';
-import { deleteLastChar } from './src/logic/input';
+import { deleteLastChar, toggleSign } from './src/logic/input';
 
 // Teclas que todavía no tienen funcionalidad en este Sprint.
-const PENDING_KEYS = ['%', '±'];
+const PENDING_KEYS = ['%'];
 
 export default function App() {
   // Operación que el usuario está capturando (RF-04).
@@ -55,6 +55,12 @@ export default function App() {
     // SCRUM-22: borrar el último carácter capturado.
     if (key === '⌫') {
       setOperation((previous) => deleteLastChar(previous));
+      return;
+    }
+
+    // SCRUM-28: la tecla ± cambia el signo del número actual.
+    if (key === '±') {
+      setOperation((previous) => toggleSign(previous));
       return;
     }
 

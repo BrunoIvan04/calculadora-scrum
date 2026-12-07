@@ -55,8 +55,14 @@ export function tokenize(expression) {
   let current = '';
 
   for (const char of expression.replace(/\s+/g, '')) {
+    const previous = tokens[tokens.length - 1];
+    const startsNumber = current === '' && (tokens.length === 0 || typeof previous === 'string');
+
     if (/[0-9.]/.test(char)) {
       current += char;
+    } else if (startsNumber && OPERATOR_ALIASES[char] === '-') {
+      // HU-04: signo menos al inicio o después de otro operador → número negativo.
+      current = '-';
     } else if (isOperator(char)) {
       if (current === '') {
         // Dos operadores seguidos (por ejemplo "5+×2").
@@ -79,7 +85,12 @@ export function tokenize(expression) {
 }
 
 function parseNumber(text) {
-  if ((text.match(/\./g) || []).length > 1 || text === '.') {
+  if (text === '-') {
+    // Solo se capturó el signo, falta el número.
+    throw new CalculatorError(INCOMPLETE_OPERATION);
+  }
+  const digits = text.replace(/^-/, '');
+  if ((digits.match(/\./g) || []).length > 1 || digits === '.') {
     throw new CalculatorError(`Número inválido: ${text}`);
   }
   return Number(text);
