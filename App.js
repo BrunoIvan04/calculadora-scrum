@@ -11,9 +11,6 @@ import {
 import { evaluate, CalculatorError } from './src/logic/calculator';
 import { deleteLastChar, toggleSign } from './src/logic/input';
 
-// Teclas que todavía no tienen funcionalidad en este Sprint.
-const PENDING_KEYS = ['%'];
-
 export default function App() {
   // Operación que el usuario está capturando (RF-04).
   const [operation, setOperation] = useState('');
@@ -64,13 +61,9 @@ export default function App() {
       return;
     }
 
-    if (PENDING_KEYS.includes(key)) {
-      return;
-    }
-
     // Evitar varios puntos decimales en un número.
     if (key === '.') {
-      const currentNumber = operation.split(/[+−×÷]/).pop();
+      const currentNumber = operation.split(/[+−×÷^]/).pop();
 
       if (currentNumber.includes('.')) {
         return;
@@ -82,7 +75,7 @@ export default function App() {
   };
 
   const keys = [
-    ['AC', '⌫', '%', '÷'],
+    ['AC', '⌫', '^', '÷'],
     ['7', '8', '9', '×'],
     ['4', '5', '6', '−'],
     ['1', '2', '3', '+'],
@@ -122,7 +115,7 @@ export default function App() {
                 onPress={() => handleKeyPress(key)}
                 style={({ pressed }) => [
                   styles.button,
-                  ['÷', '×', '−', '+', '='].includes(key) &&
+                  ['÷', '×', '−', '+', '^', '='].includes(key) &&
                     styles.operatorButton,
                   key === 'AC' && styles.clearButton,
                   pressed && styles.pressedButton,
