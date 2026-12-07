@@ -13,6 +13,11 @@ export class CalculatorError extends Error {
   }
 }
 
+// Mensajes de error que se muestran al usuario (HU-05).
+export const DIVISION_BY_ZERO = 'No se puede dividir entre cero';
+export const INCOMPLETE_OPERATION = 'Operación incompleta';
+export const OUT_OF_RANGE = 'Resultado fuera de rango';
+
 // Símbolos que se muestran en el teclado y su equivalente interno.
 const OPERATOR_ALIASES = {
   '+': '+',
@@ -54,7 +59,8 @@ export function tokenize(expression) {
       current += char;
     } else if (isOperator(char)) {
       if (current === '') {
-        throw new CalculatorError('Operación inválida');
+        // Dos operadores seguidos (por ejemplo "5+×2").
+        throw new CalculatorError(INCOMPLETE_OPERATION);
       }
       tokens.push(parseNumber(current));
       tokens.push(OPERATOR_ALIASES[char]);
@@ -65,7 +71,8 @@ export function tokenize(expression) {
   }
 
   if (current === '') {
-    throw new CalculatorError('La operación no puede terminar en un operador');
+    // La operación termina en un operador (por ejemplo "5+").
+    throw new CalculatorError(INCOMPLETE_OPERATION);
   }
   tokens.push(parseNumber(current));
   return tokens;
@@ -88,7 +95,7 @@ function applyOperator(a, b, operator) {
       return a * b;
     case '/':
       if (b === 0) {
-        throw new CalculatorError('No se puede dividir entre cero');
+        throw new CalculatorError(DIVISION_BY_ZERO);
       }
       return a / b;
     default:
@@ -131,5 +138,9 @@ export function evaluate(expression) {
     reduce();
   }
 
-  return values[0];
+  const result = values[0];
+  if (!Number.isFinite(result)) {
+    throw new CalculatorError(OUT_OF_RANGE);
+  }
+  return result;
 }

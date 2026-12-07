@@ -8,7 +8,7 @@ import {
   Pressable,
 } from 'react-native';
 
-import { evaluate } from './src/logic/calculator';
+import { evaluate, CalculatorError } from './src/logic/calculator';
 import { deleteLastChar } from './src/logic/input';
 
 // Teclas que todavía no tienen funcionalidad en este Sprint.
@@ -19,12 +19,15 @@ export default function App() {
   const [operation, setOperation] = useState('');
   // Último resultado, mostrado en un área independiente (RF-05).
   const [result, setResult] = useState('0');
+  // Indica si el resultado es un mensaje de error (HU-05).
+  const [hasError, setHasError] = useState(false);
 
   const handleKeyPress = (key) => {
     // SCRUM-21: limpiar captura y resultado.
     if (key === 'AC') {
       setOperation('');
       setResult('0');
+      setHasError(false);
       return;
     }
 
@@ -35,11 +38,14 @@ export default function App() {
         return;
       }
 
+      // SCRUM-26: un error se muestra como mensaje y la app sigue abierta.
       try {
         const value = evaluate(operation);
         setResult(`${operation} = ${value}`);
+        setHasError(false);
       } catch (error) {
-        setResult(error.message);
+        setResult(error instanceof CalculatorError ? error.message : 'Operación inválida');
+        setHasError(true);
       }
 
       setOperation('');
@@ -92,7 +98,11 @@ export default function App() {
           {operation || '0'}
         </Text>
 
-        <Text style={styles.result} numberOfLines={2} adjustsFontSizeToFit>
+        <Text
+          style={[styles.result, hasError && styles.errorResult]}
+          numberOfLines={2}
+          adjustsFontSizeToFit
+        >
           {result}
         </Text>
       </View>
@@ -155,6 +165,10 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 58,
     fontWeight: 'bold',
+  },
+  errorResult: {
+    color: '#FF8A80',
+    fontSize: 34,
   },
   keyboard: {
     gap: 12,
