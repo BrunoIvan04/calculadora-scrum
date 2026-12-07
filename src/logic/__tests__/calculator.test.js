@@ -103,6 +103,23 @@ describe('HU-04 · decimales y negativos', () => {
   });
 });
 
+// SCRUM-32 (bug): los resultados decimales se redondean a cinco cifras.
+describe('SCRUM-32 · precisión de decimales', () => {
+  test('0.1+0.2 = 0.3', () => {
+    expect(evaluate('0.1+0.2')).toBe(0.3);
+  });
+
+  test('1.1×3 = 3.3 y 0.3−0.1 = 0.2', () => {
+    expect(evaluate('1.1×3')).toBe(3.3);
+    expect(evaluate('0.3−0.1')).toBe(0.2);
+  });
+
+  test('máximo cinco cifras decimales', () => {
+    expect(evaluate('2÷3')).toBe(0.66667);
+    expect(evaluate('-1÷3')).toBe(-0.33333);
+  });
+});
+
 // HU-05 (SCRUM-9): escenarios Gherkin de mensajes de error.
 describe('HU-05 · mensajes de error claros', () => {
   test('Escenario: División entre cero → "No se puede dividir entre cero"', () => {
