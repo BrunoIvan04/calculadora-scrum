@@ -120,6 +120,38 @@ describe('SCRUM-32 · precisión de decimales', () => {
   });
 });
 
+// HU-06 (SCRUM-10): escenarios Gherkin de potencias.
+describe('HU-06 · potencias', () => {
+  test('Escenario: Cálculo de una potencia → 2^3 = 8', () => {
+    expect(evaluate('2^3')).toBe(8);
+  });
+
+  test('Escenario: Potencia combinada con suma → 2+3^2 = 11', () => {
+    expect(evaluate('2+3^2')).toBe(11);
+  });
+
+  test('la potencia va antes que la multiplicación', () => {
+    expect(evaluate('2×3^2')).toBe(18);
+  });
+
+  test('se asocia por la derecha: 2^3^2 = 512', () => {
+    expect(evaluate('2^3^2')).toBe(512);
+  });
+
+  test('exponente negativo y base decimal', () => {
+    expect(evaluate('2^-2')).toBe(0.25);
+    expect(evaluate('1.5^2')).toBe(2.25);
+  });
+
+  test('potencia demasiado grande → "Resultado fuera de rango"', () => {
+    expect(() => evaluate('10^400')).toThrow(OUT_OF_RANGE);
+  });
+
+  test('potencia incompleta → "Operación incompleta"', () => {
+    expect(() => evaluate('2^')).toThrow(INCOMPLETE_OPERATION);
+  });
+});
+
 // HU-05 (SCRUM-9): escenarios Gherkin de mensajes de error.
 describe('HU-05 · mensajes de error claros', () => {
   test('Escenario: División entre cero → "No se puede dividir entre cero"', () => {
@@ -148,5 +180,9 @@ describe('HU-05 · mensajes de error claros', () => {
 describe('tokenize', () => {
   test('separa números y operadores', () => {
     expect(tokenize('12+3×4')).toEqual([12, '+', 3, '*', 4]);
+  });
+
+  test('reconoce negativos y potencias', () => {
+    expect(tokenize('-2^3')).toEqual([-2, '^', 3]);
   });
 });
