@@ -1,4 +1,11 @@
-import { evaluate, tokenize, CalculatorError } from '../calculator';
+import {
+  evaluate,
+  tokenize,
+  CalculatorError,
+  DIVISION_BY_ZERO,
+  INCOMPLETE_OPERATION,
+  OUT_OF_RANGE,
+} from '../calculator';
 
 describe('operaciones básicas', () => {
   test('suma dos números', () => {
@@ -62,6 +69,31 @@ describe('errores', () => {
 
   test('carácter no válido', () => {
     expect(() => evaluate('5+a')).toThrow(CalculatorError);
+  });
+});
+
+// HU-05 (SCRUM-9): escenarios Gherkin de mensajes de error.
+describe('HU-05 · mensajes de error claros', () => {
+  test('Escenario: División entre cero → "No se puede dividir entre cero"', () => {
+    expect(() => evaluate('8/0')).toThrow(DIVISION_BY_ZERO);
+    expect(() => evaluate('8÷0')).toThrow(DIVISION_BY_ZERO);
+  });
+
+  test('Escenario: Expresión incompleta → "Operación incompleta"', () => {
+    expect(() => evaluate('5+')).toThrow(INCOMPLETE_OPERATION);
+  });
+
+  test('dos operadores seguidos también es una operación incompleta', () => {
+    expect(() => evaluate('5+×2')).toThrow(INCOMPLETE_OPERATION);
+  });
+
+  test('un resultado infinito muestra "Resultado fuera de rango"', () => {
+    expect(() => evaluate('9'.repeat(200) + '×' + '9'.repeat(200))).toThrow(OUT_OF_RANGE);
+  });
+
+  test('después de un error se puede volver a calcular', () => {
+    expect(() => evaluate('8/0')).toThrow(CalculatorError);
+    expect(evaluate('8/2')).toBe(4);
   });
 });
 
