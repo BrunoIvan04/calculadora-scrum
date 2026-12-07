@@ -114,6 +114,19 @@ function applyOperator(a, b, operator) {
   }
 }
 
+// Máximo de cifras decimales que se muestran (HU-04, criterio de precisión).
+export const MAX_DECIMALS = 5;
+
+/**
+ * SCRUM-32: redondea el resultado a MAX_DECIMALS cifras para ocultar el error
+ * de punto flotante de JavaScript (0.1 + 0.2 = 0.30000000000000004).
+ * También convierte -0 en 0.
+ */
+export function roundResult(value) {
+  const rounded = Number(value.toFixed(MAX_DECIMALS));
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
 /**
  * Evalúa una expresión y regresa el resultado numérico.
  * Usa dos pilas (números y operadores) para respetar la jerarquía:
@@ -153,5 +166,5 @@ export function evaluate(expression) {
   if (!Number.isFinite(result)) {
     throw new CalculatorError(OUT_OF_RANGE);
   }
-  return result;
+  return roundResult(result);
 }
