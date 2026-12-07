@@ -72,6 +72,37 @@ describe('errores', () => {
   });
 });
 
+// HU-04 (SCRUM-8): escenarios Gherkin de decimales y negativos.
+describe('HU-04 · decimales y negativos', () => {
+  test('Escenario: Suma de números decimales → 2.5+1.25 = 3.75', () => {
+    expect(evaluate('2.5+1.25')).toBe(3.75);
+  });
+
+  test('Escenario: Operación con números negativos → -5+3 = -2', () => {
+    expect(evaluate('-5+3')).toBe(-2);
+    expect(evaluate('−5+3')).toBe(-2);
+  });
+
+  test('negativo después de un operador', () => {
+    expect(evaluate('5×-3')).toBe(-15);
+    expect(evaluate('10÷−4')).toBe(-2.5);
+    expect(evaluate('5--3')).toBe(8);
+  });
+
+  test('decimales sin cero inicial', () => {
+    expect(evaluate('.5+.25')).toBe(0.75);
+  });
+
+  test('un signo menos sin número es una operación incompleta', () => {
+    expect(() => evaluate('-')).toThrow(INCOMPLETE_OPERATION);
+    expect(() => evaluate('5×-')).toThrow(INCOMPLETE_OPERATION);
+  });
+
+  test('número con dos puntos decimales es inválido', () => {
+    expect(() => evaluate('-1.2.3+1')).toThrow(CalculatorError);
+  });
+});
+
 // HU-05 (SCRUM-9): escenarios Gherkin de mensajes de error.
 describe('HU-05 · mensajes de error claros', () => {
   test('Escenario: División entre cero → "No se puede dividir entre cero"', () => {
